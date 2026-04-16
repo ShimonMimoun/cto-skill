@@ -11,9 +11,10 @@ import { CATEGORIES } from '@/lib/constants';
 interface AssetCardProps {
   asset: Asset;
   compact?: boolean;
+  layout?: 'grid' | 'list';
 }
 
-export function AssetCard({ asset, compact = false }: AssetCardProps) {
+export function AssetCard({ asset, compact = false, layout = 'grid' }: AssetCardProps) {
   const { data: session } = useSession();
   const [likes, setLikes] = useState(asset.likes || 0);
   const [copies, setCopies] = useState(asset.copies || 0);
@@ -55,6 +56,84 @@ export function AssetCard({ asset, compact = false }: AssetCardProps) {
       setTimeout(() => setCopying(false), 1500);
     }
   };
+
+  if (layout === 'list') {
+    return (
+      <Link href={`/${asset.category}/${asset.slug}`} style={{ display: 'block' }}>
+        <div
+          className="card"
+          style={{
+            cursor: 'pointer',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 20,
+            padding: '16px 20px',
+          }}
+        >
+          {/* Icon */}
+          <div style={{
+            width: 44, height: 44, borderRadius: 12,
+            background: `linear-gradient(135deg, ${category?.color || '#a23b6c'}25, ${category?.color || '#a23b6c'}10)`,
+            border: `1px solid ${category?.color || '#a23b6c'}30`,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0,
+          }}>
+            {category?.icon || '📦'}
+          </div>
+
+          {/* Info */}
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <h3 style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {asset.title}
+              </h3>
+              {asset.verified && <Shield size={14} style={{ color: 'var(--accent-success)', flexShrink: 0 }} />}
+              {asset.featured && <Star size={14} style={{ color: 'var(--accent-warning)', flexShrink: 0 }} />}
+              {!compact && (
+                <span className="badge" style={{ fontSize: 10, background: `${category?.color || '#a23b6c'}15`, color: category?.color || '#a23b6c', border: `1px solid ${category?.color || '#a23b6c'}30`}}>
+                  {category?.label}
+                </span>
+              )}
+            </div>
+            <p style={{ fontSize: 13, color: 'var(--text-secondary)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+              {asset.description}
+            </p>
+          </div>
+
+          {/* Tags & Footer items container */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20, flexShrink: 0 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <div className="avatar avatar-sm">
+                {author?.image ? <img src={author.image} alt={author.name} /> : author?.name?.charAt(0) || 'U'}
+              </div>
+              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+                {author?.name || 'Anonymous'}
+              </span>
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 4, color: 'var(--text-muted)' }}>
+                <Eye size={14} /> <span style={{ fontSize: 12 }}>{(asset.views || 0).toLocaleString()}</span>
+              </div>
+              <button
+                onClick={(e) => { e.preventDefault(); handleCopy(e); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, color: copying ? 'var(--accent-success)' : 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                <Copy size={14} /> <span style={{ fontSize: 12 }}>{copies.toLocaleString()}</span>
+              </button>
+              <button
+                onClick={(e) => { e.preventDefault(); handleLike(e); }}
+                style={{ display: 'flex', alignItems: 'center', gap: 4, color: liked ? '#ef4444' : 'var(--text-muted)', background: 'none', border: 'none', cursor: 'pointer', padding: 0 }}
+              >
+                <Heart size={14} style={{ fill: liked ? '#ef4444' : 'none' }} />
+                <span style={{ fontSize: 12 }}>{likes.toLocaleString()}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <Link href={`/${asset.category}/${asset.slug}`} style={{ display: 'block' }}>

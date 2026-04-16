@@ -6,11 +6,14 @@ import { useSession } from 'next-auth/react';
 import toast from 'react-hot-toast';
 import {
   Heart, Copy, Eye, Star, Shield, Github, ExternalLink, Check,
-  Download, MessageCircle, Tag, Calendar, Code, BookOpen, ChevronRight, Send
+  Download, MessageCircle, Tag, Calendar, BookOpen, ChevronRight, Send
 } from 'lucide-react';
 import { Asset, Comment } from '@/types';
 import { CATEGORIES } from '@/lib/constants';
 import { formatDistanceToNow } from 'date-fns';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
+import rehypeHighlight from 'rehype-highlight';
 
 interface Props {
   slug: string;
@@ -21,7 +24,7 @@ export default function AssetDetailContent({ slug }: Props) {
   const [asset, setAsset] = useState<Asset | null>(null);
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState<'content' | 'readme' | 'comments'>('content');
+  const [activeTab, setActiveTab] = useState<'readme' | 'comments'>('readme');
   const [liked, setLiked] = useState(false);
   const [likes, setLikes] = useState(0);
   const [copies, setCopies] = useState(0);
@@ -198,7 +201,7 @@ export default function AssetDetailContent({ slug }: Props) {
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 <button className="btn btn-primary" onClick={handleCopy}>
                   {copied ? <Check size={16} /> : <Copy size={16} />}
-                  {copied ? 'Copied!' : 'Copy Code'}
+                  {copied ? 'Copied!' : 'Copy Resource'}
                 </button>
                 <button className="btn btn-secondary" onClick={handleDownload}>
                   <Download size={16} /> Download
@@ -227,7 +230,6 @@ export default function AssetDetailContent({ slug }: Props) {
             {/* Tabs */}
             <div style={{ display: 'flex', gap: 4, marginBottom: 24, borderBottom: '1px solid var(--border-subtle)', paddingBottom: 0 }}>
               {[
-                { id: 'content', label: 'Code', icon: Code },
                 { id: 'readme', label: 'README', icon: BookOpen },
                 { id: 'comments', label: `Comments (${comments.length})`, icon: MessageCircle },
               ].map(({ id, label, icon: Icon }) => (
@@ -253,43 +255,19 @@ export default function AssetDetailContent({ slug }: Props) {
             </div>
 
             {/* Tab Content */}
-            {activeTab === 'content' && (
-              <div style={{ position: 'relative' }}>
-                {asset.language && (
-                  <div style={{
-                    position: 'absolute', top: 12, left: 16, zIndex: 1,
-                    background: 'rgba(162,59,108,0.2)',
-                    border: '1px solid rgba(162,59,108,0.3)',
-                    borderRadius: 'var(--radius-sm)',
-                    padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#a5b4fc',
-                    textTransform: 'uppercase', letterSpacing: '0.08em',
-                  }}>
-                    {asset.language}
-                  </div>
-                )}
-                <button
-                  className="btn btn-sm btn-secondary"
-                  onClick={handleCopy}
-                  style={{ position: 'absolute', top: 10, right: 12, zIndex: 1 }}
-                >
-                  {copied ? <Check size={13} /> : <Copy size={13} />}
-                  {copied ? 'Copied' : 'Copy'}
-                </button>
-                <div className="code-block" style={{ paddingTop: 48 }}>
-                  <pre><code>{asset.content}</code></pre>
-                </div>
-              </div>
-            )}
-
             {activeTab === 'readme' && (
               <div>
-                {asset.readme ? (
-                  <div className="card prose" dangerouslySetInnerHTML={{ __html: asset.readme }} />
+                {(asset.content || asset.readme) ? (
+                  <div className="card prose" style={{ padding: '32px' }}>
+                    <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeHighlight]}>
+                      {asset.content || asset.readme}
+                    </ReactMarkdown>
+                  </div>
                 ) : (
                   <div className="empty-state" style={{ padding: '60px 0' }}>
                     <div className="empty-state-icon">📖</div>
                     <div className="empty-state-title">No README yet</div>
-                    <div className="empty-state-desc">The author hasn&apos;t added documentation yet</div>
+                    <div className="empty-state-desc">The author hasn't added documentation yet</div>
                   </div>
                 )}
               </div>
@@ -464,12 +442,6 @@ export default function AssetDetailContent({ slug }: Props) {
                 Details
               </h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {asset.language && (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <Code size={13} style={{ color: 'var(--text-muted)' }} />
-                    <span style={{ fontSize: 13, color: 'var(--text-secondary)' }}>{asset.language}</span>
-                  </div>
-                )}
                 {asset.version && (
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                     <Tag size={13} style={{ color: 'var(--text-muted)' }} />

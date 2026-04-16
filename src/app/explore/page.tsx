@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, Filter, SlidersHorizontal, ChevronDown, Star, Shield, X } from 'lucide-react';
+import { Search, Filter, SlidersHorizontal, ChevronDown, Star, Shield, X, LayoutGrid, List } from 'lucide-react';
 import { AssetCard } from '@/components/AssetCard';
 import { CATEGORIES, SORT_OPTIONS } from '@/lib/constants';
 import { Asset, PaginatedResponse } from '@/types';
@@ -29,6 +29,7 @@ function ExploreContent() {
 
   const [showFilters, setShowFilters] = useState(false);
   const [searchInput, setSearchInput] = useState(filters.search);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   const fetchAssets = useCallback(async (currentFilters = filters, currentPage = page) => {
     setLoading(true);
@@ -161,6 +162,26 @@ function ExploreContent() {
               <X size={14} /> Clear
             </button>
           )}
+
+          {/* View Mode Toggle */}
+          <div style={{ display: 'flex', border: '1px solid var(--border-subtle)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>
+            <button
+              className={`btn btn-sm ${viewMode === 'grid' ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ borderRadius: 0, padding: '0 12px' }}
+              onClick={() => setViewMode('grid')}
+              title="Grid View"
+            >
+              <LayoutGrid size={15} />
+            </button>
+            <button
+              className={`btn btn-sm ${viewMode === 'list' ? 'btn-primary' : 'btn-ghost'}`}
+              style={{ borderRadius: 0, padding: '0 12px' }}
+              onClick={() => setViewMode('list')}
+              title="List View"
+            >
+              <List size={15} />
+            </button>
+          </div>
         </div>
 
         {/* Filter Panel */}
@@ -272,9 +293,9 @@ function ExploreContent() {
 
         {/* Results */}
         {loading ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: viewMode === 'list' ? '1fr' : 'repeat(3, 1fr)', gap: 20 }}>
             {Array(9).fill(0).map((_, i) => (
-              <div key={i} className="skeleton" style={{ height: 260, borderRadius: 'var(--radius-lg)' }} />
+              <div key={i} className="skeleton" style={{ height: viewMode === 'list' ? 82 : 260, borderRadius: 'var(--radius-lg)' }} />
             ))}
           </div>
         ) : assets.length === 0 ? (
@@ -288,9 +309,9 @@ function ExploreContent() {
           </div>
         ) : (
           <>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 20 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: viewMode === 'list' ? '1fr' : 'repeat(3, 1fr)', gap: 20 }}>
               {assets.map((asset) => (
-                <AssetCard key={asset._id} asset={asset} />
+                <AssetCard key={asset._id} asset={asset} layout={viewMode} />
               ))}
             </div>
 

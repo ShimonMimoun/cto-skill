@@ -296,8 +296,7 @@ export function Navbar() {
           {session ? (
             <>
               <Link href="/submit" className="btn btn-primary btn-sm">
-                <Plus size={14} />
-                Submit
+                Share Resource
               </Link>
               <button className="btn btn-icon btn-ghost" title="Notifications">
                 <Bell size={16} />

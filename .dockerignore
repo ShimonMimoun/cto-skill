@@ -6,3 +6,5 @@ README.md
 .env*.local
 .vercel
 *.tsbuildinfo
+cto-skills-cli
+cto-skills

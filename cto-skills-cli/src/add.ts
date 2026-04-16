@@ -148,7 +148,7 @@ function buildSecurityLines(
 
   // Footer link
   lines.push('');
-  lines.push(`${pc.dim('Details:')} ${pc.dim(`https://skills.sh/${source}`)}`);
+  lines.push(`${pc.dim('Details:')} ${pc.dim(`https://jarvis.sh/${source}`)}`);
 
   return lines;
 }
@@ -388,8 +388,8 @@ async function selectAgentsInteractive(options: {
 
   const initialSelected = lastSelected
     ? (lastSelected.filter(
-        (a) => otherAgents.includes(a as AgentType) && !universalAgents.includes(a as AgentType)
-      ) as AgentType[])
+      (a) => otherAgents.includes(a as AgentType) && !universalAgents.includes(a as AgentType)
+    ) as AgentType[])
     : [];
 
   const selected = await searchMultiselect({
@@ -1209,9 +1209,9 @@ export async function runAdd(args: string[], options: AddOptions = {}): Promise<
     const ownerRepoForAudit = getOwnerRepo(parsed);
     const auditPromise = ownerRepoForAudit
       ? fetchAuditData(
-          ownerRepoForAudit,
-          selectedSkills.map((s) => getSkillDisplayName(s))
-        )
+        ownerRepoForAudit,
+        selectedSkills.map((s) => getSkillDisplayName(s))
+      )
       : Promise.resolve(null);
 
     let targetAgents: AgentType[];
@@ -1750,7 +1750,7 @@ export async function runAdd(args: string[], options: AddOptions = {}): Promise<
     console.log();
     p.outro(
       pc.green('Done!') +
-        pc.dim('  Review skills before use; they run with full agent permissions.')
+      pc.dim('  Review skills before use; they run with full agent permissions.')
     );
 
     // Prompt for find-skills after successful install
